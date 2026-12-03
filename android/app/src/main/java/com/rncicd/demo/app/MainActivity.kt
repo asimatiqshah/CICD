@@ -1,4 +1,4 @@
-package com.rn_ci_cd
+package com.rncicd.demo.app
 
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
