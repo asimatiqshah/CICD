@@ -71,7 +71,7 @@ jobs:
 
       - name: Create Play Store credentials JSON
         run: |
-          echo "${{ secrets.PLAY_STORE_JSON_KEY }}" | base64 --decode > playstore-credentials.json
+          echo "${{ secrets.PLAY_STORE_JSON_KEY }}" | playstore-credentials.json
         
       - name: Write signing properties
         run: |
