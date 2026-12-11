@@ -23,13 +23,12 @@ jobs:
       - name: Run ESLint
         run: npm run lint
 
-  deploy-play: 
+  deploy-play:
     needs: lint-and-test
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: android
-      
+        working-directory: android  
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -87,5 +86,49 @@ jobs:
       - name: Deploy to Play Production
         run: bundle exec fastlane production
 
+  # deploy-ios:
+  #     needs: lint-and-test
+  #     runs-on: macos-latest
+  #     steps:
+  #       - name: Checkout code
+  #         uses: actions/checkout@v4
+        
+  #       - name: Set up Node.js
+  #         uses: actions/setup-node@v4
+  #         with:
+  #           node-version: '22'
+  #           cache: 'npm'
 
+  #       - name: Install JS dependencies
+  #         run: npm ci
 
+  #       - name: Set up Ruby
+  #         uses: ruby/setup-ruby@v1
+  #         with:
+  #           ruby-version: '3.2'
+  #           bundler-cache: true
+  #           working-directory: ios
+
+  #       - name: Install CocoaPods
+  #         working-directory: ios
+  #         run: pod install
+
+  #       - name: Import Apple Signing Certificate & Provisioning Profile
+  #         uses: apple-actions/import-codesign-certs@v3
+
+  #       - name: Install Provisioning Profile
+  #         run: |
+  #           mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
+  #           echo "${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}" | base64 --decode > ~/Library/MobileDevice/Provisioning\ Profiles/appstore.mobileprovision
+
+  #       - name: Create App Store Connect API Key (.p8)
+  #         run: |
+  #           echo "${{ secrets.APP_STORE_KEY_BASE64 }}" | base64 --decode > ios/AuthKey.p8
+
+  #       - name: Deploy to TestFlight
+  #         working-directory: ios
+  #         env:
+  #           APP_STORE_KEY_ID: ${{ secrets.APP_STORE_KEY_ID }}
+  #           APP_STORE_ISSUER_ID: ${{ secrets.APP_STORE_ISSUER_ID }}
+  #           APP_STORE_KEY_PATH: AuthKey.p8
+  #         run: bundle exec fastlane beta
