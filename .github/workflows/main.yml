@@ -65,8 +65,7 @@ jobs:
         run: npm ci
       
       - name: Decode keystore
-        run: |
-          run: echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > app/my-upload-key.keystore
+        run: echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > app/my-upload-key.keystore
 
       - name: Create Play Store credentials JSON
         run: echo '${{ secrets.PLAY_STORE_JSON_KEY }}' > playstore-credentials.json
