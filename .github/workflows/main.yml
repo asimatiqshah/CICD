@@ -118,11 +118,6 @@ jobs:
             p12-file-base64: ${{ secrets.IOS_DIST_CERT_BASE64 }}
             p12-password: ${{ secrets.IOS_DIST_CERT_PASSWORD }}
 
-        - name: Install Provisioning Profile
-          run: |
-            mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
-            echo "${{ secrets.IOS_PROVISION_PROFILE_BASE64 }}" | base64 --decode > ~/Library/MobileDevice/Provisioning\ Profiles/appstore.mobileprovision
-
         - name: Create App Store Connect API Key (.p8)
           run: echo "${{ secrets.APP_STORE_KEY_P8 }}" > ios/AuthKey.p8
 
