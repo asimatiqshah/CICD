@@ -119,7 +119,7 @@ jobs:
             p12-password: ${{ secrets.IOS_DIST_CERT_PASSWORD }}
 
         - name: Create App Store Connect API Key (.p8)
-          run: echo "${{ secrets.APP_STORE_KEY_P8 }}" > ios/AuthKey.p8
+          run: echo "${{ secrets.APP_STORE_KEY_P8 }}" > ios/fastlane/AuthKey.p8
 
         - name: Deploy to TestFlight
           working-directory: ios
