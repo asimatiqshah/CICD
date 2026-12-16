@@ -18,23 +18,28 @@ default_platform(:ios)
 platform :ios do
   desc "Push a new beta build to TestFlight"
   lane :beta do
+
+    key_path = File.expand_path(ENV["APP_STORE_KEY_PATH"] || "AuthKey_4ZLB4A32D5.p8")
+
     api_key = app_store_connect_api_key(
       key_id: ENV["APP_STORE_KEY_ID"],
       issuer_id: ENV["APP_STORE_ISSUER_ID"],
-      key_filepath: ENV["APP_STORE_KEY_PATH"] || "AuthKey_4ZLB4A32D5.p8"
+      key_filepath: key_path
     )
     
     update_code_signing_settings(
       use_automatic_signing:true,
+        path: "RN_CI_CD.xcodeproj",
+  team_id: "W7FSKN7L9K"
     )
 
-    # increment_build_number(xcodeproj: "RN_CI_CD.xcodeproj")
-    build_app(
-      workspace: "RN_CI_CD.xcworkspace",
-      scheme: "RN_CI_CD",
-      export_method: "app-store",
-      xcargs: "-allowProvisioningUpdates"
-      )
+   build_app(
+  workspace: "RN_CI_CD.xcworkspace",
+  scheme: "RN_CI_CD",
+  configuration: "Release",
+  export_method: "app-store",
+  xcargs: "-allowProvisioningUpdates -authenticationKeyPath #{key_path} -authenticationKeyID #{ENV['APP_STORE_KEY_ID']} -authenticationKeyIssuerID #{ENV['APP_STORE_ISSUER_ID']}"
+)
     upload_to_testflight(api_key: api_key)
   end
 end
