@@ -2,8 +2,8 @@ name: CI and CD
 
 on:
   push:
-    branches:
-      - main
+    tags:
+      - 'v*.*.*'
 jobs:
   lint-and-test:
     runs-on: ubuntu-latest
@@ -23,67 +23,67 @@ jobs:
       - name: Run ESLint
         run: npm run lint
 
-  # deploy-play:
-  #   needs: lint-and-test
-  #   runs-on: ubuntu-latest
-  #   defaults:
-  #     run:
-  #       working-directory: android  
-  #   steps:
-  #     - name: Checkout code
-  #       uses: actions/checkout@v4
+  deploy-play:
+    needs: lint-and-test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android  
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-  #     - name: Set up JDK 17
-  #       uses: actions/setup-java@v4
-  #       with:
-  #         java-version: '17'
-  #         distribution: 'temurin'
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
       
-  #     - name: Setup Android SDK
-  #       uses: android-actions/setup-android@v3
-  #       with:
-  #         packages: >
-  #           platform-tools
-  #           build-tools;34.0.0
-  #           platforms;android-34
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: >
+            platform-tools
+            build-tools;34.0.0
+            platforms;android-34
 
-  #     - name: Set up Node.js
-  #       uses: actions/setup-node@v4
-  #       with:
-  #         node-version: '22'
-  #         cache: 'npm'
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
 
-  #     - name: Set up Ruby
-  #       uses: ruby/setup-ruby@v1
-  #       with:
-  #         ruby-version: '3.2'
-  #         bundler-cache: true
-  #         working-directory: android
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.2'
+          bundler-cache: true
+          working-directory: android
 
-  #     - name: Install JS dependencies
-  #       working-directory: .
-  #       run: npm ci
+      - name: Install JS dependencies
+        working-directory: .
+        run: npm ci
       
-  #     - name: Decode keystore
-  #       run: echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > app/my-upload-key.keystore
+      - name: Decode keystore
+        run: echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > app/my-upload-key.keystore
 
-  #     - name: Create Play Store credentials JSON
-  #       run: echo '${{ secrets.PLAY_STORE_JSON_KEY }}' > playstore-credentials.json
+      - name: Create Play Store credentials JSON
+        run: echo '${{ secrets.PLAY_STORE_JSON_KEY }}' > playstore-credentials.json
         
-  #     - name: Write signing properties
-  #       run: |
-  #         cat >> gradle.properties << EOF
-  #         MYAPP_UPLOAD_STORE_FILE=my-upload-key.keystore
-  #         MYAPP_UPLOAD_KEY_ALIAS=${{ secrets.ANDROID_KEY_ALIAS }}
-  #         MYAPP_UPLOAD_STORE_PASSWORD=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-  #         MYAPP_UPLOAD_KEY_PASSWORD=${{ secrets.ANDROID_KEY_PASSWORD }}
-  #         EOF
+      - name: Write signing properties
+        run: |
+          cat >> gradle.properties << EOF
+          MYAPP_UPLOAD_STORE_FILE=my-upload-key.keystore
+          MYAPP_UPLOAD_KEY_ALIAS=${{ secrets.ANDROID_KEY_ALIAS }}
+          MYAPP_UPLOAD_STORE_PASSWORD=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          MYAPP_UPLOAD_KEY_PASSWORD=${{ secrets.ANDROID_KEY_PASSWORD }}
+          EOF
 
-  #     - name: Install Fastlane gems
-  #       run: bundle install
+      - name: Install Fastlane gems
+        run: bundle install
       
-  #     - name: Deploy to Play Production
-  #       run: bundle exec fastlane production
+      - name: Deploy to Play Production
+        run: bundle exec fastlane production
 
   deploy-ios:
       needs: lint-and-test
